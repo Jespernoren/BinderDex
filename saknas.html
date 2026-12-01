@@ -29,18 +29,18 @@ h1{font-size:28px;font-weight:800;margin:0;letter-spacing:-.02em}
 .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:4px 0 2px}
 main{padding:8px 16px calc(env(safe-area-inset-bottom) + 32px)}
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700}
-.list{display:flex;flex-direction:column;gap:8px}
-.row{display:flex;align-items:center;gap:12px;background:var(--yta);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;box-shadow:var(--sh)}
-.row img{width:112px;height:154px;object-fit:cover;border-radius:7px;flex:0 0 auto;background:var(--line)}
-.mid{flex:1;min-width:0}
-.nm{font-weight:700;font-size:17px;line-height:1.2}
-.meta{color:var(--mute);font-size:12px;margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;flex-direction:column;background:var(--yta);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--sh);min-width:0}
+.row img{width:100%;aspect-ratio:200/275;height:auto;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.mid{padding:8px 2px 0;min-width:0}
+.nm{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--mute);font-size:12px;margin-top:3px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-height:20px}
 .tag{font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 6px;border:1px solid currentColor}
 .tag.h{color:var(--holo)}
 .tag.v{color:var(--vag)}
-.pr{text-align:right;flex:0 0 auto}
-.pr b{display:block;font-size:19px;font-weight:800}
-.pr small{color:var(--mute);font-size:11px}
+.pr{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 2px 2px;margin-top:auto}
+.pr b{font-size:18px;font-weight:800}
+.pr small{color:var(--mute);font-size:11px;white-space:nowrap}
 .row.isv{opacity:.62}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 .foot{color:var(--mute);font-size:12px;margin-top:24px;line-height:1.5}
@@ -101,7 +101,7 @@ function row(c){
   return `<a class="row${c.st==='v'?' isv':''}" href="https://www.tradera.com/search?q=${q}&itemStatus=Ended" target="_blank" rel="noopener">
     <img loading="lazy" src="img/${SETS[c.s].code}-${c.n}.webp" alt="">
     <div class="mid"><div class="nm">${c.nm}</div>
-      <div class="meta">${SETS[c.s].name} ${c.n}${c.h?'<span class="tag h">HOLO</span>':''}${c.t?'<span>Trainer</span>':''}${c.st==='v'?'<span class="tag v">PÅ VÄG</span>':''}</div></div>
+      <div class="meta">${SETS[c.s].name} ${c.n}${c.h?'<span class="tag h">HOLO</span>':''}${c.st==='v'?'<span class="tag v">PÅ VÄG</span>':''}</div></div>
     <div class="pr"><b>${c.p?kr(c.p):'–'}</b><small>max ${c.p?kr(c.p*.85):'–'}</small></div></a>`;
 }
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('tradera.json').then(r=>r.json()).catch(()=>({}))]).then(([d,p])=>{
