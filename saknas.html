@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saknade kort</title>
+<meta name="theme-color" content="#0E0F12">
+<link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#F6F6F7;--yta:#FFFFFF;--text:#0F1115;--text2:#3A3F4A;--mute:#6B7280;--line:#E8E9EC;--acc:#D7262E;--vag:#2563EB;--holo:#B8860B;--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0F12;--yta:#16181D;--text:#F3F4F6;--text2:#C9CDD4;--mute:#8B93A1;--line:#24272E;--holo:#E5B93C;--sh:0 1px 0 rgba(255,255,255,.03)}}
+:root[data-theme="dark"]{--bg:#0E0F12;--yta:#16181D;--text:#F3F4F6;--text2:#C9CDD4;--mute:#8B93A1;--line:#24272E;--holo:#E5B93C;--sh:0 1px 0 rgba(255,255,255,.03)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.top{background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px 8px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:28px;font-weight:800;margin:0;letter-spacing:-.02em}
+.back{font-size:13px;color:var(--mute)}
+.kpi{display:flex;gap:16px;margin:6px 0 10px;color:var(--mute);font-size:12px}
+.kpi b{display:block;color:var(--text);font-size:20px;font-weight:800}
+.kpi .a b{color:var(--acc)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--yta);color:var(--text2);border-radius:999px;padding:7px 12px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip.vag[aria-pressed="true"]{background:var(--vag);border-color:var(--vag);color:#fff}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:4px 0 2px}
+main{padding:8px 16px calc(env(safe-area-inset-bottom) + 32px)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--yta);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;box-shadow:var(--sh)}
+.row img{width:56px;height:78px;object-fit:cover;border-radius:5px;flex:0 0 auto;background:var(--line)}
+.mid{flex:1;min-width:0}
+.nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--mute);font-size:12px;margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 6px;border:1px solid currentColor}
+.tag.h{color:var(--holo)}
+.tag.v{color:var(--vag)}
+.pr{text-align:right;flex:0 0 auto}
+.pr b{display:block;font-size:17px;font-weight:800}
+.pr small{color:var(--mute);font-size:11px}
+.row.isv{opacity:.62}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+.foot{color:var(--mute);font-size:12px;margin-top:24px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="hrow"><h1>Saknas</h1><a class="back" href="./#samling">Binderdex ›</a></div>
+  <div class="kpi"><div class="a"><b id="kN">–</b>kort</div><div><b id="kV">–</b>riktpris totalt</div><div><b id="kM">–</b>max 85 %</div></div>
+  <div class="lab">Kollektion</div>
+  <div class="chips" id="fSet"></div>
+  <div class="lab">Pris</div>
+  <div class="chips" id="fPr"></div>
+  <div class="chips" id="fOpt"></div>
+</div>
+<main>
+  <div id="out"></div>
+  <p class="foot">Riktpris = median av sålda råa kort på Tradera, skadade och graderade borträknade. Max 85 % är vad du högst bör betala på mässa eller i köp nu. Tryck på ett kort för att se sålda annonser på Tradera.</p>
+</main>
+<script>
+const SETS={base:{code:'base1',name:'Base Set'},jungle:{code:'base2',name:'Jungle'},fossil:{code:'base3',name:'Fossil'},rocket:{code:'base5',name:'Team Rocket'}};
+const ORDER=['base','jungle','fossil','rocket'];
+const PRIS=[['alla','Alla',0,1e9],['u100','Under 100 kr',0,99.99],['100','100–500 kr',100,500],['500','Över 500 kr',500.01,1e9]];
+const SORT=[['set','Per set'],['dyr','Dyrast först'],['bil','Billigast först']];
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let F=Object.assign({set:'alla',pr:'alla',sort:'set',vag:false},get('bdx_saknas_f')||{});
+let CARDS=[],P={};
+const kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr';
+function chips(el,items,key,cls=''){
+  el.innerHTML='';
+  items.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip '+cls;b.textContent=l;b.setAttribute('aria-pressed',F[key]===v);b.onclick=()=>{F[key]=v;put('bdx_saknas_f',F);ui()};el.appendChild(b)});
+}
+function ui(){
+  chips(fSet,[['alla','Alla'],...ORDER.map(s=>[s,SETS[s].name])],'set');
+  chips(fPr,PRIS.map(p=>[p[0],p[1]]),'pr');
+  fOpt.innerHTML='';
+  chips(fOpt,SORT,'sort');
+  const v=document.createElement('button');v.className='chip vag';v.textContent='Visa på väg';v.setAttribute('aria-pressed',F.vag);v.onclick=()=>{F.vag=!F.vag;put('bdx_saknas_f',F);ui()};fOpt.appendChild(v);
+  render();
+}
+function render(){
+  const pr=PRIS.find(p=>p[0]===F.pr)||PRIS[0];
+  let L=CARDS.filter(c=>(c.st==='m'||(F.vag&&c.st==='v'))&&(F.set==='alla'||c.s===F.set)&&c.p>=pr[2]&&c.p<=pr[3]);
+  const m=L.filter(c=>c.st==='m');
+  kN.textContent=m.length;kV.textContent=kr(m.reduce((a,c)=>a+c.p,0));kM.textContent=kr(m.reduce((a,c)=>a+c.p*.85,0));
+  if(!L.length){out.innerHTML='<div class="empty">Inga kort matchar filtret.</div>';return}
+  const byP=(a,b)=>F.sort==='bil'?a.p-b.p:b.p-a.p;
+  let html='';
+  if(F.sort==='set'){
+    ORDER.forEach(s=>{const g=L.filter(c=>c.s===s).sort(byP);if(!g.length)return;
+      html+=`<div class="sec"><span>${SETS[s].name} · ${g.length}</span><span>${kr(g.filter(c=>c.st==='m').reduce((a,c)=>a+c.p,0))}</span></div><div class="list">${g.map(row).join('')}</div>`});
+  }else{html='<div class="list" style="margin-top:12px">'+L.sort(byP).map(row).join('')+'</div>'}
+  out.innerHTML=html;
+}
+function row(c){
+  const q=encodeURIComponent(`${c.nm} ${c.n}/${({base:102,jungle:64,fossil:62,rocket:82})[c.s]}`);
+  return `<a class="row${c.st==='v'?' isv':''}" href="https://www.tradera.com/search?q=${q}&itemStatus=Ended" target="_blank" rel="noopener">
+    <img loading="lazy" src="img/${SETS[c.s].code}-${c.n}.webp" alt="">
+    <div class="mid"><div class="nm">${c.nm}</div>
+      <div class="meta">${SETS[c.s].name} ${c.n}${c.h?'<span class="tag h">HOLO</span>':''}${c.t?'<span>Trainer</span>':''}${c.st==='v'?'<span class="tag v">PÅ VÄG</span>':''}</div></div>
+    <div class="pr"><b>${c.p?kr(c.p):'–'}</b><small>max ${c.p?kr(c.p*.85):'–'}</small></div></a>`;
+}
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('tradera.json').then(r=>r.json()).catch(()=>({}))]).then(([d,p])=>{
+  P=p;const OV=get('pk151ov')||{};
+  CARDS=d.cards.map(c=>{const k=c.s+'-'+c.n;let st=OV[k]||c.st;if(st==='e1')st='h';return Object.assign({},c,{k,st,p:p[k]??c.r??0})});
+  ui();
+}).catch(()=>{out.innerHTML='<div class="empty">Kunde inte läsa samlingen. Ladda om sidan.</div>'});
+</script>
+</body>
+</html>
