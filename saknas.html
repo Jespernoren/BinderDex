@@ -41,6 +41,8 @@ main{padding:8px 16px calc(env(safe-area-inset-bottom) + 32px)}
 .pr{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 2px 2px;margin-top:auto}
 .pr b{font-size:18px;font-weight:800}
 .pr small{color:var(--mute);font-size:11px;white-space:nowrap}
+.row.holo{border:3px solid var(--text);padding:0 6px 6px}
+.hb{background:var(--text);color:var(--bg);font-size:11px;font-weight:800;letter-spacing:.16em;text-align:center;margin:0 -6px 6px;padding:4px 0 5px;border-radius:9px 9px 0 0}
 .row.isv{opacity:.62}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 .foot{color:var(--mute);font-size:12px;margin-top:24px;line-height:1.5}
@@ -98,10 +100,10 @@ function render(){
 }
 function row(c){
   const q=encodeURIComponent(`${c.nm} ${c.n}/${({base:102,jungle:64,fossil:62,rocket:82})[c.s]}`);
-  return `<a class="row${c.st==='v'?' isv':''}" href="https://www.tradera.com/search?q=${q}&itemStatus=Ended" target="_blank" rel="noopener">
+  return `<a class="row${c.h?' holo':''}${c.st==='v'?' isv':''}" href="https://www.tradera.com/search?q=${q}&itemStatus=Ended" target="_blank" rel="noopener">${c.h?'<div class="hb">HOLO</div>':''}
     <img loading="lazy" src="img/${SETS[c.s].code}-${c.n}.webp" alt="">
     <div class="mid"><div class="nm">${c.nm}</div>
-      <div class="meta">${SETS[c.s].name} ${c.n}${c.h?'<span class="tag h">HOLO</span>':''}${c.st==='v'?'<span class="tag v">PÅ VÄG</span>':''}</div></div>
+      <div class="meta">${SETS[c.s].name} ${c.n}${c.st==='v'?'<span class="tag v">PÅ VÄG</span>':''}</div></div>
     <div class="pr"><b>${c.p?kr(c.p):'–'}</b><small>max ${c.p?kr(c.p*.85):'–'}</small></div></a>`;
 }
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('tradera.json').then(r=>r.json()).catch(()=>({}))]).then(([d,p])=>{
