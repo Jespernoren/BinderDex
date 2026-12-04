@@ -1,0 +1,186 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mina Pokémonfavoriter</title>
+<link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8ee;--ink:#1b2240;--mut:#5b6380;--card:#fff;--line:#ecdcc4;--red:#e3350d;--gold:#ffc928}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+.band{padding-block:14px;padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(28px,6vw,44px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0;padding-top:env(safe-area-inset-top,0px)}
+h1 b{color:var(--red)}
+.lead{margin:4px 0 10px;color:var(--mut);font-weight:700}
+.vem{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vem button{font:800 20px "Baloo 2",sans-serif;border:3px solid var(--ink);background:var(--card);color:var(--ink);border-radius:18px;padding:6px 22px;min-height:50px;cursor:pointer}
+.vem button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tavla{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--line);padding-top:max(8px,env(safe-area-inset-top,0px))}
+.rutor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:560px}
+@media(min-width:1000px){.rutor{grid-template-columns:repeat(15,minmax(0,1fr));max-width:none}}
+@media(max-width:700px){.rutor{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:none}.ruta{font-size:17px;border-width:2px;border-radius:7px}.ruta.full{border-width:2px}.ruta .pl{width:20px;height:20px;font-size:11px;top:-6px;left:-6px}.hjalp{display:none}.rad{margin-top:6px}.knapp{padding:8px 14px;min-height:42px}}
+.ruta{position:relative;aspect-ratio:200/275;border:3px dashed #d6c4a6;border-radius:10px;display:grid;place-items:center;background:#fffdf8;font:800 clamp(18px,5vw,28px) "Baloo 2",sans-serif;color:#c9b38f;touch-action:none}
+.ruta.full{border:3px solid var(--ink);background:#000}
+.ruta.full img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
+.ruta .pl{position:absolute;top:-8px;left:-8px;background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font:800 14px "Baloo 2",sans-serif;z-index:2}
+.ruta.over{outline:4px solid var(--red);outline-offset:2px;background:#ffe9d9}
+.ruta.ett{border-color:var(--gold)}
+.rad{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.raknare{font:800 20px "Baloo 2",sans-serif}
+.knapp{font:800 17px Nunito,sans-serif;border:0;border-radius:14px;padding:10px 18px;min-height:46px;cursor:pointer;background:var(--red);color:#fff}
+.knapp.gra{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.knapp:disabled{opacity:.45;cursor:default}
+.status{font-weight:800;color:var(--mut);min-height:1.3em;margin-top:4px}
+.dela{display:none;margin-top:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;white-space:pre-wrap;font-weight:700;-webkit-user-select:text;user-select:text;max-height:40vh;overflow:auto}
+.verktyg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.verktyg input{font:600 16px Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);min-height:44px;width:min(240px,100%);-webkit-user-select:text;user-select:text}
+.typer{display:flex;gap:6px;flex-wrap:wrap}
+.typer button{border:0;border-radius:999px;padding:6px 12px;font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;min-height:36px;opacity:.55}
+.typer button[aria-pressed=true]{opacity:1;outline:3px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.poke{position:relative;border-radius:16px;padding:6px 6px 8px;text-align:center;color:var(--ink);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12);cursor:grab;touch-action:pan-y}
+.poke img{width:100%;aspect-ratio:200/275;object-fit:cover;display:block;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;-webkit-user-drag:none}
+.poke .nr{font:800 12px Nunito,sans-serif;opacity:.7;margin-top:4px}
+.poke .namn{font:800 clamp(14px,3.6vw,17px)/1.1 "Baloo 2",sans-serif;overflow-wrap:anywhere}
+.poke.vald{opacity:.35}
+.poke .plats{position:absolute;top:-8px;right:-6px;background:var(--gold);border:3px solid var(--ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font:800 17px "Baloo 2",sans-serif;z-index:2}
+.spoke{position:fixed;z-index:50;width:90px;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg);filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.spoke img{width:100%;border-radius:8px;display:block}
+.tom{color:var(--mut);font-weight:700}
+.hjalp{font-size:14px;color:var(--mut);font-weight:700}
+</style></head><body>
+
+<div class="band">
+  <h1>Mina <b>Pokémon</b>favoriter</h1>
+  <p class="lead">Dra dina 15 favoritkort till rutorna. Ruta 1 är den du gillar allra mest.</p>
+  <div class="vem" id="vem" role="group" aria-label="Vem väljer?">
+    <button data-barn="Charlie" aria-pressed="false">Charlie</button>
+    <button data-barn="Beppe" aria-pressed="false">Beppe</button>
+  </div>
+</div>
+
+<div class="band tavla" id="tavla">
+  <div class="rutor" id="rutor"></div>
+  <div class="rad">
+    <span class="raknare" id="raknare">0 / 15</span>
+    <button class="knapp" id="klar" disabled>Klar! Skicka</button>
+    <button class="knapp gra" id="rensa" disabled>Börja om</button>
+    <span class="hjalp">Håll kvar fingret på ett kort och dra. Eller tryck på kortet.</span>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="dela" id="dela"></div>
+</div>
+
+<div class="band">
+  <div class="verktyg">
+    <input id="sok" type="search" placeholder="Sök namn eller nummer" aria-label="Sök">
+    <div class="typer" id="typer"></div>
+  </div>
+</div>
+<div class="band" style="padding-top:2px"><div class="grid" id="grid"></div></div>
+
+<script>
+{
+const T={G:["Gräs","#9ed77a"],F:["Eld","#f7a56a"],W:["Vatten","#9bbcf6"],B:["Insekt","#cbd76a"],N:["Normal","#dcdac0"],P:["Gift","#d6a3d8"],E:["Elektrisk","#f9df6a"],Gr:["Mark","#ecd496"],Fa:["Fe","#f6c4df"],Fi:["Kamp","#ec9a92"],Ps:["Psykisk","#fbafc4"],R:["Sten","#dacc8e"],Gh:["Spöke","#c2b4dc"],I:["Is","#c2ecea"],D:["Drake","#bea9fa"]};
+const BILD={"1":"base1-44","2":"base1-30","3":"base1-15","4":"base1-46","5":"base1-24","6":"base1-4","7":"base1-63","8":"base1-42","9":"base1-2","10":"base1-45","11":"base1-54","12":"base2-33","13":"base1-69","14":"base1-33","15":"base1-17","16":"base1-57","17":"base1-22","18":"base2-8","19":"base1-61","20":"base1-40","21":"base2-62","22":"base2-36","23":"base3-46","24":"base3-31","25":"base1-58","26":"base1-14","27":"base1-62","28":"base3-41","29":"base2-57","30":"base2-40","31":"base2-7","32":"base1-55","33":"base1-37","34":"base1-11","35":"base1-5","36":"base2-1","37":"base1-68","38":"base1-12","39":"base2-54","40":"base2-16","41":"base3-57","42":"base3-34","43":"base2-58","44":"base2-37","45":"base2-15","46":"base2-59","47":"base2-41","48":"base2-63","49":"base2-13","50":"base1-47","51":"base1-19","52":"base2-56","53":"base2-42","54":"base3-53","55":"base3-35","56":"base2-55","57":"base2-43","58":"base1-28","59":"base1-23","60":"base1-59","61":"base1-38","62":"base1-13","63":"base1-43","64":"base1-32","65":"base1-1","66":"base1-52","67":"base1-34","68":"base1-8","69":"base2-49","70":"base2-48","71":"base2-14","72":"base3-56","73":"base3-44","74":"base3-47","75":"base3-37","76":"base3-36","77":"base1-60","78":"base2-44","79":"base3-55","80":"base3-43","81":"base1-53","82":"base1-9","83":"base1-27","84":"base1-48","85":"base2-34","86":"base1-41","87":"base1-25","88":"base3-48","89":"base3-13","90":"base3-54","91":"base3-32","92":"base1-50","93":"base1-29","94":"base3-5","95":"base1-56","96":"base1-49","97":"base3-8","98":"base3-51","99":"base3-38","100":"base1-67","101":"base1-21","102":"base2-52","103":"base2-35","104":"base2-50","105":"base2-39","106":"base3-7","107":"base1-7","108":"base2-38","109":"base1-51","110":"base3-45","111":"base2-61","112":"base2-45","113":"base1-3","114":"base1-66","115":"base2-5","116":"base3-49","117":"base3-42","118":"base2-53","119":"base2-46","120":"base1-65","121":"base1-64","122":"base2-6","123":"base2-10","124":"base1-31","125":"base1-20","126":"base1-36","127":"base2-9","128":"base2-47","129":"base1-35","130":"base1-6","131":"base3-10","132":"base3-3","133":"base2-51","134":"base2-12","135":"base2-4","136":"base2-3","137":"base1-39","138":"base3-52","139":"base3-40","140":"base3-50","141":"base3-9","142":"base3-1","143":"base2-11","144":"base3-2","145":"base1-16","146":"base3-12","147":"base1-26","148":"base1-18","149":"base3-4","150":"base1-10","151":"basep-8"};
+const P="Bulbasaur G|Ivysaur G|Venusaur G|Charmander F|Charmeleon F|Charizard F|Squirtle W|Wartortle W|Blastoise W|Caterpie B|Metapod B|Butterfree B|Weedle B|Kakuna B|Beedrill B|Pidgey N|Pidgeotto N|Pidgeot N|Rattata N|Raticate N|Spearow N|Fearow N|Ekans P|Arbok P|Pikachu E|Raichu E|Sandshrew Gr|Sandslash Gr|Nidoran♀ P|Nidorina P|Nidoqueen P|Nidoran♂ P|Nidorino P|Nidoking P|Clefairy Fa|Clefable Fa|Vulpix F|Ninetales F|Jigglypuff N|Wigglytuff N|Zubat P|Golbat P|Oddish G|Gloom G|Vileplume G|Paras B|Parasect B|Venonat B|Venomoth B|Diglett Gr|Dugtrio Gr|Meowth N|Persian N|Psyduck W|Golduck W|Mankey Fi|Primeape Fi|Growlithe F|Arcanine F|Poliwag W|Poliwhirl W|Poliwrath W|Abra Ps|Kadabra Ps|Alakazam Ps|Machop Fi|Machoke Fi|Machamp Fi|Bellsprout G|Weepinbell G|Victreebel G|Tentacool W|Tentacruel W|Geodude R|Graveler R|Golem R|Ponyta F|Rapidash F|Slowpoke W|Slowbro W|Magnemite E|Magneton E|Farfetch'd N|Doduo N|Dodrio N|Seel W|Dewgong W|Grimer P|Muk P|Shellder W|Cloyster W|Gastly Gh|Haunter Gh|Gengar Gh|Onix R|Drowzee Ps|Hypno Ps|Krabby W|Kingler W|Voltorb E|Electrode E|Exeggcute G|Exeggutor G|Cubone Gr|Marowak Gr|Hitmonlee Fi|Hitmonchan Fi|Lickitung N|Koffing P|Weezing P|Rhyhorn Gr|Rhydon Gr|Chansey N|Tangela G|Kangaskhan N|Horsea W|Seadra W|Goldeen W|Seaking W|Staryu W|Starmie W|Mr. Mime Ps|Scyther B|Jynx I|Electabuzz E|Magmar F|Pinsir B|Tauros N|Magikarp W|Gyarados W|Lapras W|Ditto N|Eevee N|Vaporeon W|Jolteon E|Flareon F|Porygon N|Omanyte R|Omastar R|Kabuto R|Kabutops R|Aerodactyl R|Snorlax N|Articuno I|Zapdos E|Moltres F|Dratini D|Dragonair D|Dragonite D|Mewtwo Ps|Mew Ps".split("|").map((s,i)=>{const k=s.lastIndexOf(" ");return{nr:i+1,namn:s.slice(0,k),typ:s.slice(k+1)}});
+const $=id=>document.getElementById(id);
+const bild=nr=>`img/${BILD[nr]}.webp`;
+let barn=null,plats=Array(15).fill(null),filter=null;
+const spara=()=>{if(!barn)return;try{localStorage.setItem("fav2_"+barn,JSON.stringify(plats))}catch(e){}};
+const ladda=()=>{try{const v=JSON.parse(localStorage.getItem("fav2_"+barn)||"null");if(Array.isArray(v)&&v.length===15)return v}catch(e){}return Array(15).fill(null)};
+
+function ritaRutor(){
+  $("rutor").innerHTML=plats.map((nr,i)=>nr?`<div class="ruta full${i===0?" ett":""}" data-i="${i}"><span class="pl">${i+1}</span><img src="${bild(nr)}" alt="${P[nr-1].namn}" draggable="false"></div>`:`<div class="ruta${i===0?" ett":""}" data-i="${i}">${i+1}</div>`).join("");
+  const n=plats.filter(Boolean).length;
+  $("raknare").textContent=`${n} / 15`;
+  $("klar").disabled=!barn||!n;$("rensa").disabled=!barn||!n;
+}
+function ritaGrid(){
+  const q=$("sok").value.trim().toLowerCase();
+  const L=P.filter(p=>(!filter||p.typ===filter)&&(!q||p.namn.toLowerCase().includes(q)||String(p.nr)===q));
+  $("grid").innerHTML=L.map(p=>{const i=plats.indexOf(p.nr);return`<div class="poke${i>=0?" vald":""}" data-nr="${p.nr}" style="background:${T[p.typ][1]}">${i>=0?`<span class="plats">${i+1}</span>`:""}<img src="${bild(p.nr)}" alt="" loading="lazy" draggable="false"><div class="nr">#${String(p.nr).padStart(3,"0")}</div><div class="namn">${p.namn}</div></div>`}).join("")||'<p class="tom">Ingen Pokémon hittades.</p>';
+}
+function rita(){ritaRutor();ritaGrid()}
+
+function lagg(nr,i,fran){ // lägg kort nr i ruta i; fran = ruta det kom ifrån (eller -1)
+  const gammal=plats.indexOf(nr);
+  const dar=plats[i];
+  if(gammal>=0)plats[gammal]=null;
+  if(dar&&dar!==nr&&fran>=0){plats[i]=nr;plats[fran]=dar}          // från en ruta: byt plats
+  else if(dar&&dar!==nr){                                            // nytt kort på en upptagen ruta: skjut de andra ett steg
+    let tom=plats.indexOf(null,i);if(tom<0)tom=14;
+    for(let k=tom;k>i;k--)plats[k]=plats[k-1];
+    plats[i]=nr;
+  } else plats[i]=nr;
+  spara();rita();$("dela").style.display="none";
+}
+function tryck(nr){
+  if(!barn){$("status").textContent="Tryck först på Charlie eller Beppe.";return}
+  const i=plats.indexOf(nr);
+  if(i>=0){plats[i]=null}else{const tom=plats.indexOf(null);if(tom<0){$("status").textContent="Alla 15 rutor är fulla. Dra bort ett kort först.";return}plats[tom]=nr}
+  $("status").textContent=plats.every(Boolean)?"Alla 15 klara! Tryck på Klar.":"";spara();rita();
+}
+
+// drag: mus direkt, finger efter att man håller kvar en kort stund
+let drag=null;
+function startDrag(nr,fran,x,y){
+  const g=document.createElement("div");g.className="spoke";g.innerHTML=`<img src="${bild(nr)}" alt="">`;document.body.appendChild(g);
+  drag={nr,fran,g};flytta(x,y);
+}
+function flytta(x,y){if(!drag)return;drag.g.style.left=x+"px";drag.g.style.top=y+"px";
+  document.querySelectorAll(".ruta.over").forEach(r=>r.classList.remove("over"));
+  const r=document.elementFromPoint(x,y)?.closest(".ruta");if(r)r.classList.add("over")}
+function slapp(x,y){if(!drag)return;const {nr,fran,g}=drag;g.remove();drag=null;
+  document.querySelectorAll(".ruta.over").forEach(r=>r.classList.remove("over"));
+  const r=document.elementFromPoint(x,y)?.closest(".ruta");
+  if(r)lagg(nr,+r.dataset.i,fran);
+  else if(fran>=0){plats[fran]=null;spara();rita()}   // dra ut ett kort från tavlan = ta bort
+  $("status").textContent=plats.every(Boolean)?"Alla 15 klara! Tryck på Klar.":"";
+}
+let tryckt=null;
+function ned(e){
+  const kort=e.target.closest(".poke"),ruta=e.target.closest(".ruta.full");
+  if(!kort&&!ruta)return;
+  if(!barn){$("status").textContent="Tryck först på Charlie eller Beppe.";return}
+  const nr=kort?+kort.dataset.nr:plats[+ruta.dataset.i],fran=ruta?+ruta.dataset.i:-1;
+  tryckt={nr,fran,x:e.clientX,y:e.clientY,typ:e.pointerType,id:e.pointerId,startat:false,timer:null};
+  const vanta=e.pointerType==="touch"&&!ruta?280:0;
+  if(vanta)tryckt.timer=setTimeout(()=>{if(tryckt){tryckt.startat=true;startDrag(nr,fran,tryckt.x,tryckt.y);try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},vanta);
+}
+function rör(e){if(!tryckt)return;
+  const d=Math.hypot(e.clientX-tryckt.x,e.clientY-tryckt.y);
+  if(!tryckt.startat){
+    if(tryckt.timer&&d>10){clearTimeout(tryckt.timer);tryckt=null;return}  // fingret scrollar
+    if(!tryckt.timer&&d>6){tryckt.startat=true;startDrag(tryckt.nr,tryckt.fran,e.clientX,e.clientY)}
+    else{tryckt.x=e.clientX;tryckt.y=e.clientY;return}
+  }
+  flytta(e.clientX,e.clientY);
+}
+function upp(e){if(!tryckt)return;clearTimeout(tryckt.timer);
+  if(tryckt.startat)slapp(e.clientX,e.clientY);
+  else if(tryckt.fran<0)tryck(tryckt.nr);
+  else{plats[tryckt.fran]=null;spara();rita()}   // tryck på ett kort på tavlan tar bort det
+  tryckt=null}
+document.addEventListener("pointerdown",ned);
+document.addEventListener("pointermove",rör);
+document.addEventListener("pointerup",upp);
+document.addEventListener("pointercancel",()=>{if(tryckt){clearTimeout(tryckt.timer);if(drag){drag.g.remove();drag=null}tryckt=null}});
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".poke,.ruta"))e.preventDefault()});
+
+$("typer").innerHTML=`<button data-typ="" aria-pressed="true" style="background:#fff">Alla</button>`+Object.entries(T).map(([k,v])=>`<button data-typ="${k}" aria-pressed="false" style="background:${v[1]}">${v[0]}</button>`).join("");
+$("typer").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.typ||null;[...$("typer").children].forEach(x=>x.setAttribute("aria-pressed",x===b));ritaGrid()});
+$("sok").addEventListener("input",ritaGrid);
+$("vem").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;barn=b.dataset.barn;[...$("vem").children].forEach(x=>x.setAttribute("aria-pressed",x===b));plats=ladda();$("status").textContent=`Hej ${barn}! Dra dina favoriter till rutorna.`;$("dela").style.display="none";rita()});
+$("rensa").addEventListener("click",()=>{if(!barn)return;if($("rensa").dataset.saker!=="1"){$("rensa").dataset.saker="1";$("rensa").textContent="Säker? Tryck igen";setTimeout(()=>{$("rensa").dataset.saker="";$("rensa").textContent="Börja om"},3000);return}
+  plats=Array(15).fill(null);spara();$("rensa").dataset.saker="";$("rensa").textContent="Börja om";rita()});
+$("klar").addEventListener("click",async()=>{if(!barn)return;
+  const val=plats.map((nr,i)=>nr?`${i+1}. ${P[nr-1].namn} #${nr}`:null).filter(Boolean);
+  const txt=`${barn}s Pokémonfavoriter:\n`+val.join("\n");
+  $("dela").style.display="block";$("dela").textContent=txt;
+  try{await navigator.clipboard.writeText(txt);$("status").textContent="Kopierat! Klistra in listan i chatten med Claude."}
+  catch(e){$("status").textContent="Markera texten nedan och kopiera den, eller ta en skärmdump."}});
+rita();
+}
+</script>
+</body></html>
