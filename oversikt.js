@@ -40,6 +40,10 @@ function ovCss(){if(document.getElementById('ovcss'))return;const s=document.cre
 .ov{padding:12px 10px 110px;max-width:1180px;margin:0 auto}
 .ov .ovh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:4px 4px 12px}
 .ov .ovh small{display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.ovhr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ovpick{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 4px 0 10px}
+.ovpick span{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.ovpick select{font:inherit;font-size:13.5px;font-weight:700;border:0;background:transparent;color:var(--ink);padding:8px 4px;max-width:200px}
 .ov .ovh h1{margin:0;font-size:26px;letter-spacing:-.5px}
 .ovg{display:grid;gap:12px}
 @media(min-width:900px){.ovg{grid-template-columns:1.15fr 1fr;align-items:start}.ovg .wide{grid-column:1/-1}}
@@ -79,7 +83,7 @@ function ovCss(){if(document.getElementById('ovcss'))return;const s=document.cre
 .order .oh b{font-size:14.5px}.order .oh small{color:var(--mute);font-size:12px}
 .order .meta{font-size:12px;color:var(--mute);margin:3px 0 8px}
 .order .meta a{color:var(--vag)}
-.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--bg)}
+.tag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--bg)}
 .tag::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--mute);vertical-align:0}.tag.vag::before{background:var(--vag)}.tag.betala::before{background:var(--warn)}.tag.framme::before{background:var(--har)}
 .order .kl{display:flex;gap:6px;flex-wrap:wrap}
 .order .kl span{font-size:12px;background:var(--bg);border-radius:8px;padding:4px 8px}
@@ -108,11 +112,18 @@ function ovCss(){if(document.getElementById('ovcss'))return;const s=document.cre
 .toast{background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;margin:0 4px 12px}
 `;document.head.appendChild(s)}
 
+const OVP={get(){try{return localStorage.getItem('bdx_ovp')||'master'}catch(e){return 'master'}},set(v){try{localStorage.setItem('bdx_ovp',v)}catch(e){}}};
+function ovScopes(){return [['master','Masterset (Base–Rocket)'],...ORD.map(s=>[s,SETS[s].name]),...LST.all().map(l=>['lst:'+l.id,l.nm])]}
+function ovPicker(cur){const sc=ovScopes();if(!sc.some(x=>x[0]===cur))cur='master';
+  return `<label class="ovpick"><span>Pärm</span><select data-ovp>${sc.map(([v,n],i)=>`${i===1?'<optgroup label="Set">':''}${i===5?'</optgroup><optgroup label="Egna pärmar och listor">':''}<option value="${v}"${v===cur?' selected':''}>${esc(n)}</option>`).join('')}</optgroup></select></label>`}
 function renderOversikt(){
   ovCss();prio();
-  const sets=ORD.map(s=>{const cs=DATA.cards.filter(c=>c.s===s),h=cs.filter(has),v=cs.filter(c=>st(c)==='v'),m=cs.filter(c=>!has(c)&&st(c)!=='v');
+  let scope=OVP.get();if(!ovScopes().some(x=>x[0]===scope))scope='master';
+  if(scope.startsWith('lst:'))return renderOvList(scope.slice(4));
+  const one=SETS[scope]?scope:null;
+  const sets=(one?[one]:ORD).map(s=>{const cs=DATA.cards.filter(c=>c.s===s),h=cs.filter(has),v=cs.filter(c=>st(c)==='v'),m=cs.filter(c=>!has(c)&&st(c)!=='v');
     return {s,cs,h,v,m,val:h.reduce((a,c)=>a+c.r,0),rest:m.reduce((a,c)=>a+c.r,0)}});
-  const all=DATA.cards,hAll=all.filter(has),vAll=all.filter(c=>st(c)==='v'),mAll=all.filter(c=>!has(c)&&st(c)!=='v');
+  const all=one?DATA.cards.filter(c=>c.s===one):DATA.cards,hAll=all.filter(has),vAll=all.filter(c=>st(c)==='v'),mAll=all.filter(c=>!has(c)&&st(c)!=='v');
   const g1=DATA.dex.filter(d=>DATA.cards.some(c=>c.d===d.d&&c.s!=='rocket'&&has(c))).length;
   const g1v=DATA.dex.filter(d=>!DATA.cards.some(c=>c.d===d.d&&c.s!=='rocket'&&has(c))&&DATA.cards.some(c=>c.d===d.d&&c.s!=='rocket'&&st(c)==='v')).length;
   const val=hAll.reduce((a,c)=>a+c.r,0),rest=mAll.reduce((a,c)=>a+c.r,0);
@@ -122,26 +133,26 @@ function renderOversikt(){
   const imp=sessionStorage.getItem('bdx_imported');if(imp)sessionStorage.removeItem('bdx_imported');
   const pc=(a,b)=>b?Math.round(a/b*100):0;
   let h=`<div class="ov">
-  <div class="ovh"><div><small>Binderdex</small><h1>Översikt</h1></div><button class="obtn add" data-newkop>+ Nytt köp</button></div>
+  <div class="ovh"><div><small>Översikt</small><h1>${one?esc(SETS[one].name):'Masterset'}</h1></div><div class="ovhr">${ovPicker(scope)}<button class="obtn add" data-newkop>+ Nytt köp</button></div></div>
   ${imp?`<div class="toast">${imp==='fel'?'Importlänken gick inte att läsa.':`${imp} köp importerade.`}</div>`:''}
   <div class="ovg">
   <div class="box wide"><div class="big">
-    <div><small>Kort i pärmen</small><b>${hAll.length}<span>/${all.length}</span></b><em>${pc(hAll.length,all.length)} % av fyra set</em></div>
-    <div><small>Gen 1-arter (B/J/F)</small><b>${g1}<span>/151</span></b>${g1v?`<em class="v">+${g1v} på väg</em>`:`<em>${151-g1} saknas</em>`}</div>
+    <div><small>Kort i pärmen</small><b>${hAll.length}<span>/${all.length}</span></b><em>${pc(hAll.length,all.length)} % ${one?'av setet':'av fyra set'}</em></div>
+    ${one?`<div><small>Saknas</small><b>${mAll.length}</b><em>${mAll.filter(c=>c.d).length} Pokémon, ${mAll.filter(c=>!c.d).length} tränare/energi</em></div>`:`<div><small>Gen 1-arter (B/J/F)</small><b>${g1}<span>/151</span></b>${g1v?`<em class="v">+${g1v} på väg</em>`:`<em>${151-g1} saknas</em>`}</div>`}
     <div><small>På väg</small><b>${vAll.length}</b><em class="v">${open.length} försändelser</em></div>
     <div><small>Värde · kvar att köpa</small><b>${okr(val)}</b><em>${okr(rest)} för resten</em></div>
   </div></div>
-  <div class="box"><h2>Set <a href="#base">Öppna set →</a></h2>
+  ${one?`<div class="box"><h2>Saknas i ${esc(SETS[one].name)} <a href="#${one}">Öppna setet →</a></h2>${mAll.length||vAll.length?`<div class="strip">${all.filter(c=>!has(c)).sort((a,b)=>a.n-b.n).map(c=>`<a class="${st(c)==='v'?'':'m'}" data-k="${key(c)}"><img loading="lazy" src="${uimg(c)}" alt=""><span>${c.n} ${esc(c.nm)}</span><b>${st(c)==='v'?'<em style="color:var(--vag);font-style:normal">på väg</em>':c.r+' kr'}</b></a>`).join('')}</div>`:'<p class="empty">Komplett!</p>'}</div>`:`<div class="box"><h2>Set <a href="#base">Öppna set →</a></h2>
     ${sets.map(x=>{const t=x.cs.length;return `<a class="srow" href="#${x.s}" style="--c:var(--ink)"><div><b>${SETS[x.s].name}</b><small>${pc(x.h.length,t)} % klart</small></div>
       <div><div class="ovseg"><i style="width:${x.h.length/t*100}%;background:var(--ink)"></i><i style="width:${x.v.length/t*100}%;background:var(--vag)"></i></div><small style="margin-top:5px">${x.m.length?`${x.m.length} saknas · ${okr(x.rest)}`:'Komplett!'}</small></div>
       <div class="n">${x.h.length}<small>/${t}</small></div></a>`}).join('')}
     <div class="leg"><span><i style="background:var(--ink)"></i>Har</span><span><i style="background:var(--vag)"></i>På väg</span><span><i style="background:var(--sak)"></i>Saknas</span></div>
     ${mn?`<a class="srow" href="#samling" style="--c:var(--ink)"><div><b>Moderna set</b><small>${mn} set</small></div><div><small>${mq.toLocaleString('sv-SE')} kort, ${mu} unika</small></div><div class="n">${okr(mv)}</div></a>`:''}
-  </div>
+  </div>`}
   <div class="box"><h2>Saknas, efter prio <a href="#lista">Köplistan →</a></h2>
     ${[1,2,3,4,5].map(p=>{const cs=all.filter(c=>pr(c)===p);if(!cs.length)return '';return `<a class="prow" href="#lista"><span class="pb p${p}">P${p}</span><div><b>${TIERS[p][0]}</b><small>${cs.length} kort</small></div><div class="n">${okr(cs.reduce((a,c)=>a+c.r,0))}</div></a>`}).join('')||'<p class="empty">Inget saknas.</p>'}
   </div>
-  ${(()=>{const p1=all.filter(c=>pr(c)===1).sort((a,b)=>a.r-b.r);return p1.length?`<div class="box wide"><h2>Gen 1-arter som saknas helt <span style="text-transform:none;letter-spacing:0;font-weight:700">${p1.length} st</span></h2><div class="strip">${p1.map(c=>`<a class="m" data-k="${key(c)}"><img loading="lazy" src="${uimg(c)}" alt=""><span>${esc(c.nm)}</span><b>${c.r} kr</b></a>`).join('')}</div></div>`:''})()}
+  ${(()=>{const p1=one?[]:all.filter(c=>pr(c)===1).sort((a,b)=>a.r-b.r);return p1.length?`<div class="box wide"><h2>Gen 1-arter som saknas helt <span style="text-transform:none;letter-spacing:0;font-weight:700">${p1.length} st</span></h2><div class="strip">${p1.map(c=>`<a class="m" data-k="${key(c)}"><img loading="lazy" src="${uimg(c)}" alt=""><span>${esc(c.nm)}</span><b>${c.r} kr</b></a>`).join('')}</div></div>`:''})()}
   <div class="box"><h2>På väg <button data-newkop>+ Nytt köp</button></h2>
     ${open.length?open.map(orderHtml).join(''):`<p class="empty">Inga försändelser på väg.${vAll.length?` ${vAll.length} kort är markerade På väg utan köp kopplat.`:''}</p>`}
     ${(()=>{const linked=new Set(open.flatMap(o=>(o.k||[]).map(x=>x.c)));const loose=vAll.filter(c=>!linked.has(key(c)));return loose.length&&open.length?`<p class="empty" style="margin-top:10px">Även markerade På väg utan köp: ${loose.map(c=>esc(c.nm)).join(', ')}.</p>`:''})()}
@@ -150,6 +161,20 @@ function renderOversikt(){
   <div class="box wide"><h2>Köp <span><button data-csv>Exportera CSV</button></span></h2>${kopTable(orders)}</div>
   </div></div>`;
   return h;
+}
+function renderOvList(id){
+  const T=LST.items(id),sum=T.reduce((a,t)=>a+(t.r||0),0),nm=LST.name(id),orders=KOP.all(),open=orders.filter(o=>o.s!=='framme');
+  const top=T.slice().sort((a,b)=>(b.r||0)-(a.r||0));
+  return `<div class="ov"><div class="ovh"><div><small>Översikt</small><h1>${esc(nm)}</h1></div><div class="ovhr">${ovPicker('lst:'+id)}<button class="obtn add" data-newkop>+ Nytt köp</button></div></div>
+  <div class="ovg"><div class="box wide"><div class="big">
+    <div><small>Kort</small><b>${T.length}</b><em>${new Set(T.map(t=>t.id)).size} unika</em></div>
+    <div><small>Värde</small><b>${okr(sum)}</b><em>riktpris</em></div>
+    <div><small>Dyraste</small><b>${top[0]&&top[0].r?okr(top[0].r):'–'}</b><em>${top[0]?esc(top[0].nm||''):''}</em></div>
+    <div><small>På väg</small><b>${open.length}</b><em class="v">försändelser totalt</em></div>
+  </div></div>
+  <div class="box wide"><h2>Kort i ${esc(nm)} <a href="#lista-${id}">Öppna pärmen →</a></h2>${T.length?`<div class="strip">${top.map(t=>`<a href="#lista-${id}"><img loading="lazy" data-tid="${esc(t.id)}" data-ted="${t.ed?1:''}" alt=""><span>${esc(t.nm||t.id)}</span><b>${t.r!=null?t.r+' kr':'–'}</b></a>`).join('')}</div>`:'<p class="empty">Pärmen är tom. Skanna kort till den från Samling.</p>'}</div>
+  <div class="box"><h2>På väg <button data-newkop>+ Nytt köp</button></h2>${open.length?open.map(orderHtml).join(''):'<p class="empty">Inga försändelser på väg.</p>'}</div>
+  <div class="box"><h2>Köp <button data-csv>Exportera CSV</button></h2>${kopTable(orders)}</div></div></div>`;
 }
 function orderHtml(o){
   const cards=(o.k||[]).map(x=>{const c=x.c&&kcard(x.c);return `<span>${esc(c?c.nm:x.n)}${c?` <em>${c.n}/${SETS[c.s].tot}</em>`:''}${x.p?` <em>${x.p} kr</em>`:''}</span>`}).join('');
@@ -208,6 +233,8 @@ function kopForm(o){
   };
 }
 function bindOversikt(m){
+  const sel=m.querySelector('[data-ovp]');if(sel)sel.onchange=()=>{OVP.set(sel.value);render();window.scrollTo(0,0)};
+  m.querySelectorAll('img[data-tid]').forEach(i=>{try{scImg(i.dataset.tid,!!i.dataset.ted).then(u=>{if(u)i.src=u})}catch(e){}});
   m.onclick=e=>{const q=s=>e.target.closest(s);let t;
     if(q('[data-newkop]')){kopForm();return}
     if(t=q('[data-edit]')){kopForm(JSON.parse(JSON.stringify(KOP.get(t.dataset.edit))));return}
